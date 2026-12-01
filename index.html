@@ -135,6 +135,7 @@ h2{margin:0 0 10px;font-size:13px;font-weight:700;color:var(--sub);letter-spacin
 .rl button{width:100%;border:1px solid var(--rule);border-left:4px solid var(--c);border-radius:4px;padding:5px 10px;background:#fff;font-size:12.5px;display:flex;justify-content:space-between;gap:8px}
 .rl button:hover{background:var(--cb)}
 .rl em{font-style:normal;color:var(--sub);font-size:11.5px;white-space:nowrap}
+.rl .dt{display:block;color:var(--sub);font-size:11.5px;line-height:1.4;margin-top:1px}
 .intro p{margin:0 0 10px;font-size:13px;color:#38434d}
 .cnt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
 .cnt div{border:1px solid var(--rule);border-radius:4px;padding:6px 10px;background:var(--soft)}
@@ -550,6 +551,10 @@ function render(){
   });
   renderDetail();
 }
+function dtxt(m){
+  var yr=m.d?m.d.slice(0,4):'';
+  return /^20\d\d/.test(m.ds)?m.ds:(yr?yr+'年 ':'')+m.ds;
+}
 function srcLinks(m,rep){return '<div class="srcs">'+(rep?'報道出典: ':'出典: ')+m.links.map(function(l){return '<a href="'+esc(l[1])+'">'+esc(l[0])+'</a>'}).join('')+'</div>'}
 function tagBtns(m){
   return '<div class="tgs">'+m.tags.map(function(id){var ev=EV[m.id]&&EV[m.id][id];return '<span class="tgw"><button type="button" class="tb'+(ev?'':' soft')+'" data-t="'+id+'" style="--c:'+T[id].c+';--cb:'+T[id].cb+'">'+esc(T[id].n)+'</button>'+(ev?'<a class="evl" href="'+esc(ev[1])+'" title="'+esc(ev[0])+'">根拠</a>':'<span class="evl n">読み</span>')+'</span>'}).join('')+'</div>';
@@ -585,7 +590,7 @@ function renderDetail(){
     h+='<div class="blk"><h4>次の節目</h4><p>'+esc(t.next)+'</p></div>';
     var rel=M.filter(function(m){return m.tags.indexOf(t.id)>=0});
     h+='<h2 style="margin-top:14px">つながる会議 '+rel.length+'件(公式文書の根拠あり '+rel.filter(function(m){return hasEv(m,t.id)}).length+'件、残りは読み)</h2><ul class="rl">'+rel.map(function(m){
-      return '<li><button type="button" class="rb" data-m="'+m.id+'" style="--c:'+t.c+';--cb:'+t.cb+'"><span>'+esc(m.n)+'</span><em>'+(hasEv(m,t.id)?'根拠あり · ':'読み · ')+esc(m.st==='fut'?'予定':m.stl)+'</em></button></li>';
+      return '<li><button type="button" class="rb" data-m="'+m.id+'" style="--c:'+t.c+';--cb:'+t.cb+'"><span>'+esc(m.n)+'<small class="dt">'+esc(dtxt(m))+'</small></span><em>'+(hasEv(m,t.id)?'根拠あり · ':'読み · ')+esc(m.st==='fut'?'予定':m.stl)+'</em></button></li>';
     }).join('')+'</ul>';
   }else{
     var nd=done.length, nf=fut.length, nok=done.filter(function(m){return m.st==='ok'}).length, nng=done.filter(function(m){return m.st==='ng'||m.st==='mix'}).length;
