@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>世界はいま未来に向けて何してる？</title>
+<style>
+/* layout idea: theme rail | meeting cards | detail panel, timeline on top, data tiles below. White base, thin rules, pale pastels, thin left color lines. */
+:root{
+  --bg:#ffffff; --ink:#1f2933; --sub:#5f6b76; --rule:#dfe4e8; --soft:#f5f7f8;
+  --ok:#e3f4e8; --okl:#3f9b62; --ng:#fdeaea; --ngl:#c85a5a; --mix:#fff3dc; --mixl:#d99a2b; --talk:#eef0f2; --talkl:#8a949c;
+  --font:"Noto Sans JP","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.6}
+body{border-top:2px solid var(--ink);min-width:1080px}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+button:focus-visible{outline:2px solid #4a7bd6;outline-offset:2px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:18px 28px 12px;border-bottom:1px solid var(--rule)}
+.kicker{display:inline-block;font-size:12px;font-weight:500;color:#2f5bb0;border-left:3px solid #4a7bd6;padding-left:8px;margin-bottom:4px;letter-spacing:.08em}
+h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.02em}
+.asof{color:var(--sub);font-size:12px;margin-top:2px}
+.legend{display:flex;gap:16px;align-items:center;color:var(--sub);font-size:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.lg-done{background:#7b8794}.lg-fut{border:2px solid #7b8794;background:#fff}.lg-apx{border:2px dashed #7b8794;background:#fff}
+.clear{border:1px solid var(--rule);border-radius:4px;padding:3px 12px;font-size:12px;background:#fff}
+.clear:hover{background:var(--soft)}
+/* timeline */
+.recent{display:grid;grid-template-columns:3fr 2fr;gap:0;border-bottom:1px solid var(--rule)}
+.rc-grp{padding:12px 28px 14px}
+.rc-grp+.rc-grp{border-left:1px solid var(--rule)}
+.rc-grp h2{margin:0 0 8px}
+.rc-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+.rc{display:block;border:1px solid var(--rule);border-left:5px solid #aab4bd;border-radius:4px;padding:8px 12px;background:#fff}
+.rc:hover{background:var(--soft)}
+.rc .rt{display:flex;justify-content:space-between;gap:6px;align-items:center}
+.rc .rt b{font-size:14px}
+.rc .rm{font-size:11.5px;color:var(--sub)}
+.rc .ro{font-size:12.5px;color:#38434d;margin-top:2px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tl-wrap{padding:8px 28px 4px;border-bottom:1px solid var(--rule)}
+.tl-title{font-size:12px;color:var(--sub);margin:0 0 2px}
+.tl{position:relative;height:178px;margin:0 6px}
+.tl-axis{position:absolute;left:0;right:0;top:140px;height:1px;background:#aab4bd}
+.tl-tick{position:absolute;top:140px;width:1px;height:5px;background:#aab4bd}
+.tl-mon{position:absolute;top:148px;transform:translateX(-50%);font-size:10px;color:var(--sub)}
+.tl-yr{position:absolute;top:162px;transform:translateX(-50%);font-size:11px;color:var(--ink);font-weight:500}
+.tl-today{position:absolute;top:2px;bottom:36px;width:0;border-left:1px dashed #4a7bd6}
+.tl-today span{position:absolute;top:-2px;left:4px;font-size:10px;color:#4a7bd6;white-space:nowrap;background:#fff}
+.tli{position:absolute;width:0;padding:0}
+.tli .lab{position:absolute;top:0;left:0;transform:translateX(-50%);font-size:11px;white-space:nowrap;padding:1px 6px;border:1px solid var(--rule);border-radius:3px;background:#fff;line-height:1.5}
+.tli .stem{position:absolute;left:0;top:20px;bottom:-6px;width:1px;background:#c9d1d8}
+.tli .dot{position:absolute;left:-6px;bottom:-6px;width:12px;height:12px;border-radius:50%;background:#7b8794;border:2px solid #fff;box-shadow:0 0 0 1px #7b8794}
+.tli.fut .dot{background:#fff;box-shadow:0 0 0 2px #7b8794}
+.tli.apx .dot{background:#fff;box-shadow:none;border:2px dashed #7b8794}
+.tli.hit .dot{background:var(--c);box-shadow:0 0 0 1px var(--c)}
+.tli.hit.fut .dot{background:#fff;box-shadow:0 0 0 2px var(--c);border-color:var(--c)}
+.tli.hit .lab{border-color:var(--c);background:var(--cb)}
+.tli.hit .stem{background:var(--c)}
+.tli.dim{opacity:.28}
+.tli.sel .lab{border-color:var(--ink);font-weight:700}
+.tli:hover .lab{border-color:var(--ink)}
+.tray{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 0 8px;margin:0 6px;font-size:12px;color:var(--sub)}
+.tray .chip2{border:1px dashed #aab4bd;border-radius:4px;padding:1px 10px;background:#fff;color:var(--ink)}
+.tray .chip2.hit{border:1px solid var(--c);background:var(--cb)}
+.tray .chip2.dim{opacity:.28}
+.tray .chip2.sel{border:1px solid var(--ink);font-weight:700}
+/* main */
+main{display:grid;grid-template-columns:250px minmax(0,1fr) 380px;gap:0;align-items:start}
+.col{padding:18px 20px 28px}
+.rail{border-right:1px solid var(--rule);position:sticky;top:0}
+.panel{border-left:1px solid var(--rule);position:sticky;top:0;max-height:100vh;overflow:auto}
+h2{margin:0 0 10px;font-size:13px;font-weight:700;color:var(--sub);letter-spacing:.06em}
+.theme{display:block;width:100%;border:1px solid var(--rule);border-left:4px solid var(--c);border-radius:4px;padding:8px 10px;margin-bottom:8px;background:#fff;transition:background .12s}
+.theme b{display:block;font-size:14px}
+.theme small{color:var(--sub);font-size:11.5px;line-height:1.4;display:block;margin-top:2px}
+.theme:hover{background:var(--cb)}
+.theme.on{background:var(--cb);border-color:var(--c);border-left-width:6px}
+.theme.rel{background:var(--cb)}
+.theme.dim{opacity:.35}
+.theme .n{float:right;font-size:11px;color:var(--sub)}
+.grp{margin-bottom:22px}
+.grp h3{margin:0 0 10px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.grp h3 span{font-weight:400;color:var(--sub);font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.card{position:relative;display:flex;flex-direction:column;gap:3px;border:1px solid var(--rule);border-radius:4px;padding:9px 12px 9px 18px;background:#fff;min-height:112px;transition:opacity .12s,background .12s}
+.card .strip{position:absolute;left:0;top:0;bottom:0;width:5px;display:flex;flex-direction:column;border-radius:4px 0 0 4px;overflow:hidden;background:var(--rule)}
+.card .strip i{flex:1}
+.card:hover{border-color:#9aa5af}
+.card.hit{background:var(--cb)}
+.card.dim{opacity:.3}
+.card.sel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.card .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.card .nm{font-weight:700;font-size:13.5px;line-height:1.4}
+.chip{flex:none;font-size:11px;padding:0 8px;border-radius:10px;white-space:nowrap;line-height:1.7}
+.chip.ok{background:var(--ok);color:#2a6e45}.chip.ng{background:var(--ng);color:#9b3a3a}.chip.mix{background:var(--mix);color:#8a5d10}.chip.talk{background:var(--talk);color:#59636b}.chip.fut{background:#eaf1ff;color:#2f5bb0}
+.card .meta{font-size:12px;color:var(--sub)}
+.ofc{display:inline-block;font-size:10.5px;line-height:1.6;padding:0 6px;border-radius:3px;margin-left:6px;vertical-align:1px}
+.ofc.y{background:#e3f4e8;color:#2a6e45}.ofc.n{background:#fff3dc;color:#8a5d10}
+.card .one{font-size:12px;color:#38434d;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .tg{display:flex;gap:4px;margin-top:auto;padding-top:4px}
+.card .tg i{width:14px;height:5px;border-radius:2px;background:var(--c);opacity:.75}
+/* detail */
+.d-h{font-size:17px;font-weight:700;margin:0 0 4px;line-height:1.4}
+.d-m{font-size:12px;color:var(--sub);margin-bottom:12px}
+.blk{border:1px solid var(--rule);border-left:4px solid var(--rule);border-radius:4px;padding:8px 12px;margin-bottom:10px;background:#fff}
+.blk h4{margin:0 0 2px;font-size:11.5px;color:var(--sub);font-weight:700;letter-spacing:.05em}
+.blk p{margin:0;font-size:13px}
+.blk.res.ok{background:var(--ok);border-left-color:var(--okl)}
+.blk.res.ng{background:var(--ng);border-left-color:var(--ngl)}
+.blk.res.mix{background:var(--mix);border-left-color:var(--mixl)}
+.blk.res.talk{background:var(--talk);border-left-color:var(--talkl)}
+.blk.res.fut{background:#eaf1ff;border-left-color:#4a7bd6}
+.blk.read{background:var(--soft);border-left-color:#aab4bd}
+.srcs{font-size:12px;color:var(--sub);margin-top:6px}
+.srcs a{color:#2f5bb0;margin-right:10px}
+.tgs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tgs button{border:1px solid var(--c);background:var(--cb);border-radius:3px;padding:0 8px;font-size:12px}
+.tgw{display:inline-flex;gap:4px;align-items:center}
+.tgs button.soft{border-style:dashed;background:#fff}
+.evl{font-size:11px;color:#2f5bb0}
+.evl.n{color:#8a5d10}
+.card .tg i.sf{background:transparent;border:1px dashed var(--c);opacity:.6}
+.card.hit.soft{background:#fff;border-style:dashed;border-color:var(--c)}
+.tli.hit.soft .dot{background:#fff}
+.tli.hit.soft .lab{background:#fff;border-style:dashed}
+.more{display:block;margin-top:14px;border:1px solid #c9d8f3;border-left:4px solid #4a7bd6;border-radius:4px;padding:7px 12px;background:#f3f7fe;color:#2f5bb0;font-size:13px;font-weight:700;text-decoration:none}
+.more:hover{background:#e6eefc}
+.more small{display:block;font-weight:400;color:var(--sub);font-size:11.5px;margin-top:1px}
+.rl{list-style:none;margin:0;padding:0}
+.rl li{margin-bottom:6px}
+.rl button{width:100%;border:1px solid var(--rule);border-left:4px solid var(--c);border-radius:4px;padding:5px 10px;background:#fff;font-size:12.5px;display:flex;justify-content:space-between;gap:8px}
+.rl button:hover{background:var(--cb)}
+.rl em{font-style:normal;color:var(--sub);font-size:11.5px;white-space:nowrap}
+.intro p{margin:0 0 10px;font-size:13px;color:#38434d}
+.cnt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.cnt div{border:1px solid var(--rule);border-radius:4px;padding:6px 10px;background:var(--soft)}
+.cnt b{font-size:20px;display:block;line-height:1.3}
+.cnt span{font-size:11.5px;color:var(--sub)}
+/* data */
+.data{border-bottom:1px solid var(--rule);padding:16px 28px 20px}
+.data summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.data summary::-webkit-details-marker{display:none}
+.data summary .sh{font-size:14px;font-weight:700;color:var(--sub);letter-spacing:.06em}
+.data summary .hint{font-size:13px;font-weight:500;color:#2f5bb0;border:1px solid #4a7bd6;border-radius:4px;padding:2px 14px;background:#eaf1ff}
+.data summary:hover .hint{background:#dbe7fc}
+.sum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;width:100%;margin-top:6px}
+.sum .sc{border:1px solid var(--rule);border-left:5px solid #aab4bd;border-radius:4px;padding:12px 16px 12px;background:#fff;transition:background .12s}
+.data summary:hover .sc{background:var(--soft)}
+.sc .l{font-size:12.5px;color:var(--sub)}
+.sc .v{font-size:28px;font-weight:700;line-height:1.35;font-variant-numeric:tabular-nums}
+.sc .s{font-size:12px;color:var(--sub)}
+.data details[open] .tiles{margin-top:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.tile{border:1px solid var(--rule);border-left:4px solid var(--c,#aab4bd);border-radius:4px;padding:10px 14px;background:#fff;transition:opacity .12s,background .12s}
+.tile.hit{background:var(--cb)}
+.tile.dim{opacity:.3}
+.tile h4{margin:0 0 6px;font-size:13.5px}
+.bars{display:grid;gap:5px}
+.row{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;font-size:12.5px}
+.row .tr{height:10px;background:#eef1f3;border-radius:2px;position:relative;overflow:hidden}
+.row .fl{position:absolute;left:0;top:0;bottom:0;background:#8fa3b8}
+.row .fl.jp{background:var(--c,#d9a441)}
+.val{font-size:12.5px;margin:1px 0 4px}
+.val b{font-variant-numeric:tabular-nums}
+.src{color:var(--sub);font-size:11px}
+.src a{color:#2f5bb0}
+.pct{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.note{font-size:11.5px;color:var(--sub);margin-top:4px}
+.cmp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:12px}
+.cmp .cl{font-size:13px;font-weight:700;color:var(--sub);letter-spacing:.06em}
+.cmp .cn{font-size:11.5px;color:var(--sub)}
+.cb{border:1px solid var(--rule);border-radius:4px;padding:3px 14px;font-size:13px;background:#fff;margin-right:6px}
+.cb:hover{background:var(--soft)}
+.cb.on{border-color:#4a7bd6;background:#eaf1ff;color:#2f5bb0;font-weight:700}
+.mr{display:grid;grid-template-columns:64px 1fr 96px;gap:8px;align-items:center;font-size:12.5px;margin:3px 0}
+.mr .tr2{height:10px;background:#eef1f3;border-radius:2px;position:relative;overflow:hidden}
+.mr .f2{position:absolute;left:0;top:0;bottom:0;background:#8fa3b8}
+.mr.hl .f2{background:var(--c,#d9a441)}
+.mr .vv{font-variant-numeric:tabular-nums;text-align:right}
+.mr .na{color:var(--sub);font-size:11.5px}
+footer{padding:12px 28px 24px;border-top:1px solid var(--rule);color:var(--sub);font-size:12px}
+footer a{color:#2f5bb0}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="kicker">一次資料から考える</div>
+    <h1>世界はいま未来に向けて何してる？</h1>
+    <div class="asof">2026-12-01 時点 · テーマか会議を押すと、つながりが色で見えます</div>
+  </div>
+  <div class="legend">
+    <span><i class="lg-done"></i>終了</span><span><i class="lg-fut"></i>予定(日程判明)</span><span><i class="lg-apx"></i>月のみ判明</span><span>テーマの結びつけ: 実線=公式文書に根拠 / 点線=読み</span>
+    <button class="clear" id="clear" type="button">選択を解除 (Esc)</button>
+  </div>
+</header>
+
+<section class="recent" id="recent">
+  <div class="rc-grp"><h2>直近の動き</h2><div class="rc-row" id="rc-now"></div></div>
+  <div class="rc-grp"><h2>次に控える会議</h2><div class="rc-row" id="rc-next"></div></div>
+</section>
+
+<div class="tl-wrap">
+  <p class="tl-title">開催時期(2026年3月〜2027年12月)</p>
+  <div class="tl" id="tl"></div>
+  <div class="tray" id="tray"></div>
+</div>
+
+<section class="data">
+  <div class="cmp"><span class="cl">比較する国・地域</span><span id="cmpbtns"></span><span class="cn" id="cmpnote"></span></div>
+  <details id="dd">
+    <summary><span class="sh">会議で使われる数字: 国際比較(出典は数字の隣)</span><span class="hint" id="hint">国際比較 ▸</span><span class="sum" id="sum"></span></summary>
+    <div class="tiles" id="tiles"></div>
+  </details>
+</section>
+
+<main>
+  <aside class="col rail">
+    <h2>話しているテーマ</h2>
+    <div id="themes"></div>
+  </aside>
+  <section class="col" id="mid">
+    <div class="grp"><h3>これまでの会議 <span id="n-done"></span></h3><div class="cards" id="c-done"></div></div>
+    <div class="grp"><h3>これからの会議 <span id="n-fut"></span></h3><div class="cards" id="c-fut"></div></div>
+  </section>
+  <aside class="col panel" id="detail"></aside>
+</main>
+
+
+<footer>
+  内容は資料「<a href="https://claude.ai/artifact/7qtgyKfjaeLeC7piVEXxHH">国際機関と関係会議の整理</a>」と同じです。「読み」と書いた部分、テーマと会議の対応づけは事実ではなく、調べた議題からの整理です。
+  <br>【載せる会議の基準】国際機関が開く公式の会議と、主要国・地域が毎年定期的に開く首脳級・閣僚級の会合を載せます(民間主催のダボスは例外で、その旨を明記)。内容と結果は、主催者・政府・国際機関の一次資料で確認できたものだけを詳しく載せます。テーマとの結びつけは、公式文書に根拠があるものを実線、私の読みを点線で区別します。
+  <br>【出典と免責】このページは公開されている報道・公式資料から事実を要約したもので、原文の転載ではありません。各会議の詳細は、カード内の出典リンク先でご確認ください。数字の割合は出典の値から算出した概算です。内容は2026年12月1日時点で、会議の日程や結果は変わることがあります。誤りや削除のご希望は、公開者へお知らせください。
+</footer>
+
+<script>
+(function(){
+var THEMES=[
+{id:'digital',n:'デジタル貿易とAI',c:'#4a7bd6',cb:'#e9f0fd',talk:'電子送信への関税不課税(モラトリアム)は更新されず、国連総会ではAIに触れた代表団が128に増加',life:'ネットで買う・見る・使うサービスに課税や規制がかかる可能性',next:'WTOのジュネーブ交渉(日程未確認)、ダボス会議(2027-01-18〜22)'},
+{id:'trade',n:'貿易ルールの改革',c:'#d98b1f',cb:'#fff2de',talk:'WTO改革の宣言案は合意できずジュネーブへ差し戻し(WTO公式)',life:'輸入品の価格と品揃え',next:'G20マイアミ(2026-12-14〜15)'},
+{id:'energy',n:'エネルギーと気候',c:'#3fa37a',cb:'#e4f5ec',talk:'COP31は議長国主導の2つの決定で合意できず、公正な移行などの個別決定を採択(UNFCCC)',life:'電気・ガソリン代、猛暑や防災への資金の行き先',next:'G20 2026-12-14〜15、COP32(2027年11月)'},
+{id:'security',n:'防衛と安全保障',c:'#c85a5a',cb:'#fcebeb',talk:'NATOのアンカラ宣言はハーグでの防衛費の約束に言及し、ウクライナ支援を継続。イランにホルムズ海峡の航行の自由を守るよう求めた',life:'同盟国の負担増、原油価格の揺れ',next:'米国議長のG7(2027年)、NATO次回首脳会議は日程未定'},
+{id:'minerals',n:'重要鉱物と供給網',c:'#8b6cc4',cb:'#f1ebfa',talk:'G7が供給網の宣言と非拘束の連合を発表。G20外相会合やBRICS、APECでも供給網が議題',life:'スマホ・家電・電気自動車の価格と供給',next:'G7(2027年)、G20マイアミ'},
+{id:'food',n:'食料',c:'#9a9420',cb:'#f6f4d9',talk:'WTOでは漁業補助金の交渉を継続し、第15回閣僚会議への勧告を目指す',life:'食料価格と輸入',next:'ASEAN議長はシンガポール(2027年)'},
+{id:'debt',n:'債務と金融の安定',c:'#2f9aa8',cb:'#e1f3f5',talk:'IMF・世銀が低所得国の債務持続可能性の評価を大きく見直し。IMFCは世界経済の余力が減っていると指摘',life:'新興国の経済と為替、物価への間接影響',next:'IMF・世銀春季会合(2027-04-12〜18)'}
+];
+var M=[
+{id:'wto',s:'WTO MC14',n:'WTO 第14回閣僚会議(MC14)',d:'2026-03-26',e:'2026-03-29',ds:'3/26〜29(閉幕は3/30未明)',v:'ヤウンデ(カメルーン)',st:'ng',stl:'合意に至らず',tags:['digital','trade','food'],
+ one:'閣僚宣言は採択されず。電子送信の関税不課税は更新されず、改革宣言案はジュネーブへ',
+ purpose:'貿易ルールの改革と、電子送信への関税不課税(モラトリアム)の扱いを決める',
+ content:'WTO改革の宣言と作業計画案、電子商取引と関税不課税、TRIPS非違反申立ての扱い、後発開発途上国向けの一括案、漁業補助金',
+ result:'閣僚宣言は採択されず。改革宣言と作業計画の案はジュネーブへ差し戻し。電子送信の関税不課税は更新されず(WTOは3月末に失効と記載)。小規模経済の統合などの2つの決定は採択。漁業補助金の交渉は継続し、第15回閣僚会議への勧告を目指す',
+ links:[['WTO 閉幕報道発表','https://www.wto.org/english/news_e/news26_e/mc14_30mar26_354_e.htm'],['WTO MC14ページ','https://www.wto.org/english/thewto_e/minist_e/mc14_e/mc14_e.htm'],['USTR','https://ustr.gov/about/policy-offices/press-office/press-releases/2026/march/press-release-regarding-wtos-14th-ministerial-conference']]},
+{id:'g7',s:'G7',n:'G7エヴィアン・サミット',d:'2026-06-15',e:'2026-06-17',ds:'6/15〜17',v:'エヴィアン(フランス)',st:'ok',stl:'声明を採択',tags:['security','minerals','digital','trade'],
+ one:'ウクライナ、重要鉱物、移民密航などで首脳声明・宣言を複数採択',
+ purpose:'首脳が安全保障と経済の課題で足並みをそろえる(議長フランス、招待国はブラジル・韓国・エジプト・インド・ケニア)',
+ content:'ウクライナ、中東、インド太平洋、重要鉱物、移民密航、薬物、AIと子どものデジタル安全など',
+ result:'首脳声明・宣言を複数採択。ウクライナ支援の継続、重要鉱物の供給網宣言、非拘束のG7重要鉱物レジリエンス・生産連合を発表。G7研究グループは182の公約と評価。Chatham Houseは世界の必要には届かないと評価',
+ links:[['エリゼ宮 成果','https://www.elysee.fr/en/G7evian/2026/06/17/the-outcomes-of-the-evian-g7-summit'],['Chatham House','https://www.chathamhouse.org/2026/06/macrons-evian-summit-shows-limits-trump-places-g7'],['G7 Research Group','https://g7.utoronto.ca/evaluations/2026evian/kirton-strong-performance.html']]},
+{id:'nato',s:'NATO',n:'NATOアンカラ首脳会議',d:'2026-07-07',e:'2026-07-08',ds:'7/7〜8',v:'アンカラ(トルコ)',st:'ok',stl:'宣言を採択',tags:['security','energy'],
+ one:'アンカラ宣言を採択。2026年にウクライナへ700億ユーロ、2027年も同水準以上を確認',
+ purpose:'集団防衛の再確認、防衛産業の強化、ウクライナ支援の継続',
+ content:'5条(集団防衛)の再確認、ハーグでの防衛費の約束への言及、防衛産業と調達、ウクライナ支援、ホルムズ海峡の航行の自由、イランの核兵器保有への反対',
+ result:'アンカラ宣言(7/8付)を採択。ウクライナ向けに2026年は700億ユーロを約束し、2027年も少なくとも同水準を確認。欧州・カナダの中核防衛投資は2025年に1,390億ドル超増加。アンカラで500億ドル超の新規調達を発表。ウクライナ加盟の時期には言及なし',
+ links:[['NATO アンカラ宣言','https://www.nato.int/en/about-us/official-texts-and-resources/official-texts/2026/07/08/the-ankara-summit-declaration'],['NATO 事務総長の総括','https://nato.int/en/news-and-events/articles/news/2026/07/08/secretary-general-on-the-ankara-summit-nato-delivers'],['NATO サミット概要','https://www.nato.int/en/news-and-events/events/2026/07/overview---2026-nato-summit-in-ankara-']]},
+{id:'sco',s:'SCO',n:'SCO第26回サミット',d:'2026-09-01',e:'2026-09-01',ds:'9/1',v:'ビシュケク(キルギス)',st:'ok',stl:'宣言を採択',tags:['security','trade','energy','debt'],
+ one:'ビシュケク宣言を含む28の文書を承認。議長はパキスタンへ交代',
+ purpose:'SCO加盟国の首脳が政治・安全保障・経済で協力を話し合う(第26回首脳評議会。キルギス議長)',
+ content:'政治、安全保障、貿易、投資、エネルギー、産業、環境、観光、新技術での協力。「SCOプラス」会合も開催',
+ result:'ビシュケク宣言、憲章改正議定書、緊急事態への支援声明を含む28の文書を承認。議長は2026〜27年にパキスタンへ交代(テーマ「構想を行動へ:連結性・革新・共通の繁栄」)',
+ links:[['SCO 首脳評議会','https://eng.sectsco.org/20260901/2493609.html'],['SCO 事務局長ブリーフィング','https://eng.sectsco.org/20260911/2511689.html']]},
+{id:'unga',s:'国連総会',n:'国連総会 第81会期',d:'2026-09-22',e:'2026-09-28',ds:'9/8開会、一般討論9/22〜28',v:'ニューヨーク',st:'talk',stl:'討論の場',tags:['energy','security','digital'],
+ one:'一般討論に194の発言。AIに言及した代表団は128',
+ purpose:'加盟国の首脳が年1回集まる最大の外交の場',
+ content:'一般討論で平和、開発、不平等、人権、AI、国連改革などが語られた',
+ result:'一般討論は9/28に閉幕(6日間)。194の発言(首脳級113人)。AIに触れた代表団は128(4年前は5)。次期事務総長は総会が任命し、2027年1月1日にグテーレス氏の後任が就く',
+ links:[['国連ニュース 総括','https://news.un.org/en/story/2026/09/1168478'],['国連 高級会合日程','https://www.un.org/en/ga/81/meetings/'],['IISD','https://sdg.iisd.org/?p=900714']]},
+{id:'brics',s:'BRICS',n:'BRICS第18回サミット',d:'2026-09-12',e:'2026-09-13',ds:'9/12〜13',v:'ニューデリー(インド)',st:'ok',stl:'宣言を採択',tags:['trade','minerals','energy','debt','security','food','digital'],
+ one:'ニューデリー宣言(140段落)を公表。WTO改革、重要鉱物、食料、AIなどを記載',
+ purpose:'議長国インドのもと、国連や国際金融機関の改革、経済・エネルギー面の協力を確認する',
+ content:'国連安保理を含む改革、WTO改革と単独関税への懸念、越境決済、重要鉱物の供給網、エネルギーと気候、IMF・世銀の改革、食料安全保障、AI、中東情勢',
+ result:'「ニューデリー宣言」(140段落、2026年9月12日付)を公表。高い債務が途上国の気候・開発投資を圧迫するとして、債務の持続可能性の向上へ国際協調を呼びかけ。最終の第140段落で、中国の2027年議長国とBRICS第19回サミットの中国開催への支持を表明',
+ links:[['インド首相府 ニューデリー宣言(本文)','https://www.pmindia.gov.in/en/news_updates/brics-new-delhi-declaration-building-for-resilience-innovation-cooperation-and-sustainability/'],['PolicyEdge','https://www.policyedge.in/p/brics-new-delhi-declaration-backs-global-governance-reform-and-resilient-critical-mineral-supply-chains'],['Al Jazeera','https://www.aljazeera.com/amp/news/2026/9/13/brics-summit-2026-what-are-the-key-takeaways']]},
+{id:'imf',s:'IMF・世銀',n:'IMF・世銀 年次総会',d:'2026-10-12',e:'2026-10-18',ds:'10/12〜18',v:'バンコク(タイ)',st:'ok',stl:'議長声明',tags:['debt','digital','trade'],
+ one:'IMFC議長声明。世界経済は底堅いが余力は減っていると指摘',
+ purpose:'世界経済の見通しと政策の方向づけ(IMFCは10/16〜17)',
+ content:'戦争とサプライチェーンの混乱、債務、財政、AI、デジタル金融',
+ result:'IMFC第54回の議長声明(10/17)。世界経済は予想より底堅いが余力は減っていると指摘。デジタル金融の「バンコク・ブループリント」を支持。最終版にAIへの言及はなし',
+ links:[['IMFC議長声明(財務省)','https://www.mof.go.jp/english/policy/international_policy/imf/imfc/261017ChairsStatement.pdf'],['Reuters (bdnews24)','https://bdnews24.com/world/2rmh5kigpq']]},
+{id:'g20fm',s:'G20外相',n:'G20外相会合',d:'2026-10-30',e:'2026-10-31',ds:'10/30〜31',v:'アトランタ(米国)',st:'ng',stl:'議長声明のみ',tags:['minerals','energy','trade','security','food'],
+ one:'米国議長の議長声明(13段落)を発表。エネルギー、供給網、海上交通路が中心',
+ purpose:'米国議長のもとでG20を基本の経済課題に戻す(議長声明第1段落)',
+ content:'エネルギー安全保障(原子力を含む各国の選択)、供給網の強靴化と重要鉱物、ホルムズ海峡やバブ・エル・マンデブ海峡を含む海上交通路の安全、食料貿易を圧力の道具にしないこと、エボラ対応',
+ result:'米国議長が10月31日付で議長声明を発表。各国が自国のエネルギー構成を選ぶ権利、供給網での情報共有と許認の見直し、官民連携を記載。次の首脳会合はマイアミ、2027年の議長国は英国とする',
+ links:[['米国務省 議長声明','https://www.state.gov/releases/office-of-the-spokesman/2026/10/g20-chairs-statement-g20-foreign-ministers-meeting'],['CGTN','https://news.cgtn.com/news/2026-11-01/G20-FM-meeting-ends-without-joint-communique-amid-deep-divisions-1RHUmkOrXMI/p.html'],['Anadolu','https://anews.com.tr/world/2026/10/31/g20-foreign-ministers-conclude-atlanta-meeting-with-focus-on-energy-security-supply-chains-geopolitical-tensions']]},
+{id:'cop31',s:'COP31',n:'COP31 気候変動会議',d:'2026-11-09',e:'2026-11-22',ds:'11/9〜22(会期延長)',v:'アンタルヤ(トルコ)',st:'mix',stl:'一部のみ採択',tags:['energy'],
+ one:'議長国主導の2つの決定で合意できず。個別の交渉決定(公正な移行など)は採択',
+ purpose:'気候変動枠組条約の年次交渉(議長国トルコ)。資金・適応・公正な移行などを決める',
+ content:'資金、技術、適応、公正な移行、パリ協定の市場メカニズムなどの交渉。議長国主導の包括決定の案(11/16付の草案)も協議',
+ result:'11/22の閉会全体会合で、UNFCCC事務局長は議長国主導の2つの決定で合意できなかったと深い失望を表明。一方で公正な移行を含む交渉決定は採択され、行動アジェンダでは世界経済の約半分で電化が加速との報告',
+ links:[['UNFCCC 閉会の発言','https://unfccc.int/news/un-climate-change-executive-secretary-simon-stiell-remarks-at-the-closing-plenary-of-cop31'],['UNFCCC 採択決定(AUV)','https://unfccc.int/cop31/auvs'],['UNFCCC 議長国主導の決定草案','https://unfccc.int/sites/default/files/resource/dt_cop31_cover_decision.pdf']]},
+{id:'asean',s:'ASEAN',n:'ASEAN第49回サミット',d:'2026-11-15',e:'2026-11-17',ds:'11/15〜17',v:'マニラ(フィリピン)',st:'ok',stl:'文書を採択',tags:['trade','digital','energy','food'],
+ one:'戦略的貿易管理の宣言などを採択。11/17に議長がシンガポールへ交代',
+ purpose:'議長国フィリピンの1年の総仕上げと議長交代',
+ content:'首脳宣言(戦略的貿易管理、創造産業センター設立)、ASEAN・カナダFTA交渉の実質妥結の共同声明',
+ result:'首脳宣言として「安全な地域貿易のための戦略的貿易管理」と「創造産業センター(ACE-CI)設立」を採択。ASEAN議長とカナダが、FTA交渉の実質妥結を共同声明で確認。11/17の閉会式で議長国がシンガポールへ交代',
+ links:[['ASEAN 事務局長の成果説明','https://asean.org/secretary-general-of-asean-highlights-key-outcomes-of-the-49th-asean-summit-and-related-summits-under-philippines-asean-chairship-2026/'],['ASEAN 戦略的貿易管理宣言','https://asean.org/asean-leaders-declaration-on-strategic-trade-management-for-secure-regional-trade/'],['ASEAN 議長交代','https://asean.org/secretary-general-of-asean-attends-the-closing-ceremony-of-the-49th-asean-summit-and-related-summits-and-handover-of-the-asean-chairmanship-to-singapore/']]},
+{id:'apec',s:'APEC',n:'APEC経済首脳会議',d:'2026-11-18',e:'2026-11-19',ds:'11/18〜19',v:'深セン(中国)',st:'ok',stl:'宣言を採択',tags:['digital','trade','energy','minerals'],
+ one:'首脳宣言「深セン展望」を21経済の合意で採択',
+ purpose:'アジア太平洋21経済の貿易・投資・デジタル協力(テーマ「開放・革新・協力」)',
+ content:'地域経済統合、デジタルインフラ、AI、エネルギー供給の立て直し',
+ result:'首脳宣言「2026年APEC首脳深セン展望」を21経済の合意で採択(拘束力なし)。貿易・連結性・イノベーションの3つの成果文書も採択。AIの扱いでは米中の見方が分かれた。次回議長はベトナム',
+ links:[['APEC事務局','https://www.apec.org/press/news-releases/2026/1121_AELM'],['China Briefing','https://www.china-briefing.com/news/apec-2026-in-shenzhen-what-the-leaders-meeting-and-trump-xi-talks-mean-for-business/'],['Latin Times','https://www.latintimes.com/apec-shenzhen-declaration-us-china-ai-governance-601553']]},
+
+{id:'g20',s:'G20首脳',n:'G20首脳サミット',d:'2026-12-14',e:'2026-12-15',ds:'12/14〜15',v:'マイアミ・ドラル(米国)',st:'fut',stl:'予定',tags:['energy','debt','trade','minerals'],
+ one:'マイアミで12/14〜15。米国議長',
+ purpose:'G20首脳が集まる米国議長年の首脳会合。議題は米国政府の公式発表を確認でき次第掲載',
+ note:'米国務省は12/14〜15、マイアミ開催と発表(会場名は記載なし)。共同宣言の有無は未確定。米国議長年の財務相・中央銀行総裁会議の議長声明(米財務省、9/1)は、エネルギーや重要鉱物の供給網、輸出制限の回避、共通枠組みによる債務再編の迅速化を記載',
+ links:[['米国務省 取材案内','https://www.state.gov/releases/office-of-the-spokesman/2026/10/media-logistics-for-the-g20-leaders-summit-in-miami-florida'],['米財務省 G20財務相会議 議長声明(9/1)','https://home.treasury.gov/news/press-releases/sb0620'],['G20公式','https://g20.org/']]},
+{id:'davos',s:'ダボス',n:'世界経済フォーラム年次総会(ダボス会議)',d:'2027-01-18',e:'2027-01-22',ds:'2027/1/18〜22',v:'ダボス・クロスタース(スイス)',st:'fut',stl:'予定',tags:['digital','security'],
+ one:'2027年1月18〜22日。テーマは「未来についての熟慮の対話」',
+ purpose:'官民のリーダーが集まる年次総会。テーマは「未来についての熟慮の対話」(WEF公式の英語表記は Deliberate Conversations on the Future)',
+ note:'国際機関ではなく民間財団(WEF)の主催',
+ links:[['WEF 年次総会2027','https://events.weforum.org/en/events/world-economic-forum-annual-meeting-2027/home'],['ダボス観光局','https://www.davos.ch/en/experience/events/world-economic-forum-annual-meeting-2027']]},
+{id:'imfs',s:'IMF春季',n:'IMF・世銀 春季会合',d:'2027-04-12',e:'2027-04-18',ds:'2027/4/12〜18',v:'ワシントン',st:'fut',stl:'予定',tags:['debt','trade'],
+ one:'世界経済見通しと債務(従来の流れからの見込み)',
+ purpose:'世界経済見通しと債務が中心(従来の流れからの私の読み)',
+ note:'IMFCも開かれる想定',
+ links:[['World Bank','https://www.worldbank.org/en/meetings/splash/about']]},
+{id:'g7us',s:'G7(米国)',n:'G7サミット(米国議長)',d:null,ds:'2027年(開催月は未発表。例年は5〜6月)',v:'米国(開催地・日程は未発表)',st:'fut',stl:'予定',tags:['minerals','digital','trade','security'],
+ one:'開催地と日程は未発表',
+ purpose:'重要鉱物、AI、貿易が続く見込み(エヴィアンの議題からの私の読み)',
+ note:'2026年8月中旬の時点で開催地と日程は未発表との報道。以後の発表は見つかりませんでした',
+ links:[['Group of Nations','https://groupofnations.com/g7/the-united-states-takes-the-g7-chair-for-2027/']]},
+{id:'asean27',s:'ASEAN 2027',n:'ASEAN 2027(シンガポール議長)',d:null,ds:'2027年(日程未確認)',v:'シンガポール',st:'fut',stl:'予定',tags:['digital','energy','debt'],
+ one:'2027年1月1日に議長就任。テーマ「より深い統合、より広いパートナーシップ」',
+ purpose:'シンガポールが2027年1月1日に議長を引き継ぐ(ASEAN設立60周年)。テーマは「より深い統合、より広いパートナーシップ」',
+ note:'サミットの日程と会場は公式には未確認',
+ links:[['ASEAN 議長交代','https://asean.org/secretary-general-of-asean-attends-the-closing-ceremony-of-the-49th-asean-summit-and-related-summits-and-handover-of-the-asean-chairmanship-to-singapore/']]},
+{id:'brics27',s:'BRICS 2027',n:'BRICS第19回(中国議長)',d:null,ds:'2027年(日程・開催地未確認)',v:'中国(開催地未確認)',st:'fut',stl:'予定',tags:['trade','debt','security'],
+ one:'中国が2027年議長国、第19回サミットは中国で開催(ニューデリー宣言)',
+ purpose:'中国が2027年のBRICS議長国を務め、第19回サミットを中国で開催(ニューデリー宣言第140段落)',
+ note:'中国での開催は宣言に記載。都市と日程は公式には未確認',
+ links:[['インド首相府 ニューデリー宣言(本文)','https://www.pmindia.gov.in/en/news_updates/brics-new-delhi-declaration-building-for-resilience-innovation-cooperation-and-sustainability/']]},
+{id:'imfa',s:'IMF年次27',n:'IMF・世銀 年次総会',d:'2027-10-04',e:'2027-10-09',ds:'2027/10/4〜9',v:'ワシントン',st:'fut',stl:'予定',tags:['debt','trade'],
+ one:'経済見通しと各国の政策協調',
+ purpose:'経済見通しと各国の政策協調(従来の流れからの私の読み)',
+ note:'',
+ links:[['World Bank','https://www.worldbank.org/en/meetings/splash/about']]},
+{id:'apecfmm',s:'APEC財務相',n:'APEC財務相会合(2027)',d:'2027-10-15',ds:'2027年10月(日程未確認)',v:'クアンニン(ベトナム)',st:'fut',stl:'予定',apx:true,tags:['debt'],
+ one:'ベトナムが2027年の議長国',
+ purpose:'財務面の協力。ベトナムが2027年の議長国',
+ note:'月のみ判明。日程は未確認',
+ links:[['タイ政府広報','https://thailand.prd.go.th/en/content/category/detail/id/51/iid/528414']]},
+{id:'apec27',s:'APEC 2027',n:'APEC首脳週間(ベトナム議長)',d:null,ds:'2027年(開催月は公式未発表。例年は10月末〜11月ごろ)',v:'フーコック島(ベトナム)',st:'fut',stl:'予定',apx:true,tags:['digital','trade'],
+ one:'ベトナムが議長国、首脳会議はフーコックで開催。開催月は公式未発表',
+ purpose:'ベトナムが2027年の首脳会議を主催し、開催地はフーコック(APEC事務局の発表)',
+ note:'開催月は公式に未発表。例年の首脳会議は10月末〜11月ごろ(過去の実績で、2027年の予告ではありません)',
+ links:[['APEC事務局','https://www.apec.org/press/news-releases/2026/1121_AELM']]},
+{id:'cop32',s:'COP32',n:'COP32 気候変動会議',d:'2027-11-08',e:'2027-11-19',ds:'2027/11/8〜19',v:'アディスアベバ(エチオピア)',st:'fut',stl:'予定',tags:['energy'],
+ one:'COP31で決まらなかった手続き改善などを協議する見込み',
+ purpose:'UNFCCC手続きの改善を協議。閣僚級の協議プロセスをCOP32に報告する案が出ている(ENB)。COP31で決まらなかった課題の続き(私の読み)',
+ note:'締約国会議の決定「今後の会合の日程と開催地」で、エチオピア政府の開催申し出を受け入れ、アディスアベバで2027年11月8日(月)〜19日(金)の開催と決定。COP31の仮議題注釈でも同じ日程を記載',
+ links:[['UNFCCC 決定「今後の会合の日程と開催地」','https://unfccc.int/sites/default/files/resource/COP30_2g_dates_venues_auv.pdf'],['UNFCCC COP31 仮議題注釈','https://unfccc.int/sites/default/files/resource/cp2026_01_adv_1.pdf'],['ENB 11/12号','https://enb.iisd.org/sites/default/files/2026-11/enb12905e.pdf']]},
+{id:'nato27',s:'NATO次回',n:'NATO次回首脳会議',d:null,ds:'日程未定',v:'アルバニア・ティラナ(開催地は同国のまま)',st:'fut',stl:'未定',tags:['security'],
+ one:'NATO公式ページに次回首脳会議の日程・開催地の記載なし',
+ purpose:'NATO公式の首脳会議ページに、アンカラ(2026年7月7〜8日)の次の首脳会議の日程・開催地の記載はない。首脳会議は随時招集と説明されている',
+ note:'日程は決まっていない。開催地や時期についての各国首脳の発言は報道のため、確認後に掲載',
+ links:[['NATO 首脳会議一覧','https://www.nato.int/en/what-we-do/introduction-to-nato/nato-summits']]}
+];
+var OFC={g20fm:1,brics:1,brics27:1,apec27:1,g7:1,imf:1,apec:1,imfs:1,imfa:1,wto:1,nato:1,sco:1,unga:1,cop31:1,asean:1,g20:1,davos:1,asean27:1,nato27:1,cop32:1};
+M.forEach(function(m){m.of=!!OFC[m.id]});
+/* テーマと会議の結びつけの根拠(公式文書)。ここに無い結びつけは「読み」 */
+var WTOR=['WTO 閉幕報道発表','https://www.wto.org/english/news_e/news26_e/mc14_30mar26_354_e.htm'];
+var G7R=['エリゼ宮 成果','https://www.elysee.fr/en/G7evian/2026/06/17/the-outcomes-of-the-evian-g7-summit'];
+var SCOR=['SCO 首脳評議会','https://eng.sectsco.org/20260901/2493609.html'];
+var BRR=['インド首相府 ニューデリー宣言(本文)','https://www.pmindia.gov.in/en/news_updates/brics-new-delhi-declaration-building-for-resilience-innovation-cooperation-and-sustainability/'];
+var G2R=['米国務省 議長声明','https://www.state.gov/releases/office-of-the-spokesman/2026/10/g20-chairs-statement-g20-foreign-ministers-meeting'];
+var UNR=['国連ニュース 総括','https://news.un.org/en/story/2026/09/1168478'];
+var G2T=['米財務省 G20財務相会議 議長声明(9/1)','https://home.treasury.gov/news/press-releases/sb0620'];
+var EV={
+ wto:{trade:WTOR,digital:WTOR},
+ g7:{security:G7R,minerals:G7R,digital:G7R},
+ nato:{security:['NATO アンカラ宣言','https://www.nato.int/en/about-us/official-texts-and-resources/official-texts/2026/07/08/the-ankara-summit-declaration']},
+ sco:{security:SCOR,trade:SCOR,energy:SCOR},
+ unga:{security:UNR,digital:UNR},
+ imf:{debt:['IMFC議長声明(財務省)','https://www.mof.go.jp/english/policy/international_policy/imf/imfc/261017ChairsStatement.pdf']},
+ cop31:{energy:['UNFCCC 閉会の発言','https://unfccc.int/news/un-climate-change-executive-secretary-simon-stiell-remarks-at-the-closing-plenary-of-cop31']},
+ asean:{trade:['ASEAN 戦略的貿易管理宣言','https://asean.org/asean-leaders-declaration-on-strategic-trade-management-for-secure-regional-trade/']},
+ g20fm:{minerals:G2R,energy:G2R,trade:G2R,security:G2R,food:G2R},
+ brics:{trade:BRR,minerals:BRR,energy:BRR,debt:BRR,security:BRR,food:BRR,digital:BRR},
+ g20:{energy:G2T,debt:G2T,trade:G2T,minerals:G2T},
+ apec:{trade:['APEC事務局','https://www.apec.org/press/news-releases/2026/1121_AELM'],digital:['APEC事務局','https://www.apec.org/press/news-releases/2026/1121_AELM']}
+};
+function hasEv(m,id){return !!(EV[m.id]&&EV[m.id][id])}
+var T={},MM={};
+THEMES.forEach(function(t){T[t.id]=t});
+M.forEach(function(m){MM[m.id]=m});
+var selT=[], selM=null, lastT=null;
+
+function ofcTag(m){return '<span class="ofc '+(m.of?'y':'n')+'">'+(m.of?'公式確認済み':'公式確認中')+'</span>'}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function $(id){return document.getElementById(id)}
+
+/* theme rail */
+var tEl={};
+THEMES.forEach(function(t){
+  var b=document.createElement('button');
+  b.type='button';b.className='theme';b.style.setProperty('--c',t.c);b.style.setProperty('--cb',t.cb);
+  var cnt=M.filter(function(m){return m.tags.indexOf(t.id)>=0}).length;
+  var cc=M.filter(function(m){return hasEv(m,t.id)}).length;
+  b.innerHTML='<span class="n">根拠'+cc+'・読み'+(cnt-cc)+'</span><b>'+esc(t.n)+'</b><small>'+esc(t.life)+'</small>';
+  b.addEventListener('click',function(){toggleTheme(t.id)});
+  $('themes').appendChild(b);tEl[t.id]=b;
+});
+
+/* cards */
+var cEl={};
+function mkCard(m){
+  var b=document.createElement('button');
+  b.type='button';b.className='card';b.setAttribute('data-id',m.id);
+  var tg=m.tags.map(function(id){return '<i class="'+(hasEv(m,id)?'':'sf')+'" title="'+esc(T[id].n)+(hasEv(m,id)?'':'(読み)')+'" style="--c:'+T[id].c+'"></i>'}).join('');
+  b.innerHTML='<span class="strip"></span><div class="top"><span class="nm">'+esc(m.n)+'</span><span class="chip '+m.st+'">'+esc(m.stl)+'</span></div>'
+    +'<div class="meta">'+esc(m.ds)+' · '+esc(m.v)+ofcTag(m)+'</div><div class="one">'+((m.st!=='fut'&&!m.of)?'報道: ':'')+esc(m.one)+'</div><div class="tg">'+tg+'</div>';
+  b.addEventListener('click',function(){toggleMeeting(m.id)});
+  cEl[m.id]=b;return b;
+}
+var done=M.filter(function(m){return m.st!=='fut'}), fut=M.filter(function(m){return m.st==='fut'});
+done.sort(function(a,b){return a.d<b.d?1:-1});
+done.forEach(function(m){$('c-done').appendChild(mkCard(m))});
+fut.sort(function(a,b){return (a.d||'9999')<(b.d||'9999')?-1:1});
+fut.forEach(function(m){$('c-fut').appendChild(mkCard(m))});
+$('n-done').textContent=done.length+'件(新しい順)';
+$('n-fut').textContent=fut.length+'件';
+
+/* recent */
+function rcCard(m){
+  var b=document.createElement('button');b.type='button';b.className='rc';
+  var col={ok:'#3f9b62',ng:'#c85a5a',mix:'#d99a2b',talk:'#8a949c',fut:'#4a7bd6'}[m.st];
+  b.style.borderLeftColor=col;
+  b.innerHTML='<div class="rt"><b>'+esc(m.s)+'</b><span class="chip '+m.st+'">'+esc(m.stl)+'</span></div><div class="rm">'+esc(m.ds)+ofcTag(m)+'</div><div class="ro">'+((m.st!=='fut'&&!m.of)?'報道: ':'')+esc(m.one)+'</div>';
+  b.addEventListener('click',function(){toggleMeeting(m.id)});
+  return b;
+}
+done.slice(0,3).forEach(function(m){$('rc-now').appendChild(rcCard(m))});
+fut.filter(function(m){return m.d}).slice(0,2).forEach(function(m){$('rc-next').appendChild(rcCard(m))});
+
+/* timeline */
+var T0=Date.UTC(2026,2,1), T1=Date.UTC(2027,11,1);
+function pos(d){var p=d.split('-');return (Date.UTC(+p[0],+p[1]-1,+p[2])-T0)/(T1-T0)*100}
+var tl=$('tl'), tlEl={};
+var months=[];
+for(var y=2026,mo=2;;){
+  var dt=Date.UTC(y,mo,1); if(dt>T1)break;
+  var x=(dt-T0)/(T1-T0)*100;
+  var tk=document.createElement('div');tk.className='tl-tick';tk.style.left=x+'%';tl.appendChild(tk);
+  var lb=document.createElement('div');lb.className='tl-mon';lb.style.left=x+'%';lb.textContent=(mo+1)+'月';tl.appendChild(lb);
+  if(mo===2&&y===2026||mo===0&&y===2027){var yl=document.createElement('div');yl.className='tl-yr';yl.style.left=x+'%';yl.textContent=y+'年';tl.appendChild(yl)}
+  mo++;if(mo>11){mo=0;y++}
+}
+var ax=document.createElement('div');ax.className='tl-axis';tl.appendChild(ax);
+var td=document.createElement('div');td.className='tl-today';td.style.left=pos('2026-12-01')+'%';td.innerHTML='<span>今日 12/1</span>';tl.appendChild(td);
+var dated=M.filter(function(m){return m.d}).sort(function(a,b){return a.d<b.d?-1:1});
+dated.forEach(function(m,i){
+  var mid=m.e?pos(m.d)/2+pos(m.e)/2:pos(m.d);
+  var lane=i%4, top=lane*28+4;
+  var b=document.createElement('button');b.type='button';
+  b.className='tli '+(m.st==='fut'?'fut ':'')+(m.apx?'apx':'');
+  b.style.left=mid+'%';b.style.top=top+'px';b.style.height=(140-top)+'px';
+  b.innerHTML='<span class="lab">'+esc(m.s)+'</span><span class="stem"></span><span class="dot"></span>';
+  b.title=m.n+'('+m.ds+')';
+  b.addEventListener('click',function(){toggleMeeting(m.id)});
+  tl.appendChild(b);tlEl[m.id]=b;
+});
+var tray=$('tray');
+var und=M.filter(function(m){return !m.d});
+tray.appendChild(document.createTextNode('日程が決まっていない会議:'));
+und.forEach(function(m){
+  var b=document.createElement('button');b.type='button';b.className='chip2';b.textContent=m.s;b.title=m.n;
+  b.addEventListener('click',function(){toggleMeeting(m.id)});
+  tray.appendChild(b);tlEl[m.id]=b;
+});
+
+/* data tiles */
+var TILES=[];
+var tileEl={};
+$('dd').addEventListener('toggle',function(){$('hint').textContent=$('dd').open?'国際比較 ▾':'国際比較 ▸'});
+
+/* state */
+function toggleTheme(id){
+  var i=selT.indexOf(id);
+  if(i>=0){selT.splice(i,1);if(lastT===id)lastT=selT[selT.length-1]||null}else{selT.push(id);lastT=id}
+  render();
+}
+function toggleMeeting(id){selM=(selM===id)?null:id;render()}
+function clearAll(){selT=[];selM=null;lastT=null;render()}
+$('clear').addEventListener('click',clearAll);
+document.addEventListener('keydown',function(e){if(e.key==='Escape')clearAll()});
+
+function cls(el,names){['hit','dim','sel','on','rel'].forEach(function(c){el.classList.remove(c)});names.forEach(function(c){el.classList.add(c)})}
+function render(){
+  var anyT=selT.length>0, mObj=selM?MM[selM]:null;
+  var relT=mObj&&!anyT?mObj.tags:[];
+  THEMES.forEach(function(t){
+    var names=[];
+    if(selT.indexOf(t.id)>=0)names.push('on');
+    else if(relT.length){names.push(relT.indexOf(t.id)>=0?'rel':'dim')}
+    else if(mObj&&anyT&&mObj.tags.indexOf(t.id)>=0)names.push('rel');
+    cls(tEl[t.id],names);
+  });
+  M.forEach(function(m){
+    var matched=anyT?m.tags.filter(function(x){return selT.indexOf(x)>=0}):[];
+    var conf=matched.filter(function(x){return hasEv(m,x)});
+    var first=conf[0]||matched[0];
+    var names=[];
+    if(anyT){names.push(matched.length?'hit':'dim');if(matched.length&&!conf.length)names.push('soft')}
+    if(selM===m.id)names.push('sel');
+    var c=first?T[first].c:'#4a7bd6', cb=first?T[first].cb:'#eaf1ff';
+    [cEl[m.id],tlEl[m.id]].forEach(function(el){
+      if(!el)return;
+      cls(el,names);
+      el.style.setProperty('--c',c);el.style.setProperty('--cb',cb);
+    });
+    var strip=cEl[m.id].querySelector('.strip');
+    strip.innerHTML=matched.map(function(id){return '<i style="background:'+T[id].c+(hasEv(m,id)?'':';opacity:.3')+'"></i>'}).join('');
+    if(!matched.length&&selM===m.id&&!anyT){strip.innerHTML=m.tags.map(function(id){return '<i style="background:'+T[id].c+(hasEv(m,id)?'':';opacity:.3')+'"></i>'}).join('')}
+  });
+  TILES.forEach(function(x){
+    var el=tileEl[x.id], names=[];
+    var th=anyT?selT:(mObj?mObj.tags:[]);
+    if(th.length&&x.th.length){names.push(x.th.some(function(i){return th.indexOf(i)>=0})?'hit':'dim')}
+    cls(el,names);
+  });
+  renderDetail();
+}
+function srcLinks(m,rep){return '<div class="srcs">'+(rep?'報道出典: ':'出典: ')+m.links.map(function(l){return '<a href="'+esc(l[1])+'">'+esc(l[0])+'</a>'}).join('')+'</div>'}
+function tagBtns(m){
+  return '<div class="tgs">'+m.tags.map(function(id){var ev=EV[m.id]&&EV[m.id][id];return '<span class="tgw"><button type="button" class="tb'+(ev?'':' soft')+'" data-t="'+id+'" style="--c:'+T[id].c+';--cb:'+T[id].cb+'">'+esc(T[id].n)+'</button>'+(ev?'<a class="evl" href="'+esc(ev[1])+'" title="'+esc(ev[0])+'">根拠</a>':'<span class="evl n">読み</span>')+'</span>'}).join('')+'</div>';
+}
+function renderDetail(){
+  var el=$('detail'), h='';
+  if(selM){
+    var m=MM[selM], fu=m.st==='fut';
+    h+='<h2>会議の詳細</h2><div class="d-h">'+esc(m.n)+'</div><div class="d-m">'+esc(m.ds)+' · '+esc(m.v)+'</div>';
+    h+='<div class="tgs"><span class="chip '+m.st+'">'+esc(m.stl)+'</span></div>'+tagBtns(m);
+    h+='<div class="blk" style="border-left-color:'+(m.of?'#3f9b62':'#d99a2b')+'"><h4>確認状況'+ofcTag(m)+'</h4><p>'+(m.of?'公式資料で確認した内容を含みます。':'報道ベースの記載です。公式発表を確認でき次第、差し替えます。')+'</p></div>';
+    if(!fu&&!m.of){
+      h+='<div class="blk res mix"><h4>報道で把握している内容(一次資料の公開待ち)</h4><p>'+esc(m.one)+'</p></div>';
+      h+='<div class="blk read"><p>目的・内容・結果の詳しい説明は、一次資料(公式発表)で確認できてから掲載します。</p></div>';
+    }else{
+      h+='<div class="blk"><h4>目的</h4><p>'+esc(m.purpose)+'</p></div>';
+    }
+    if(!fu&&m.of){
+      h+='<div class="blk"><h4>内容</h4><p>'+esc(m.content)+'</p></div>';
+      h+='<div class="blk res '+m.st+'"><h4>結果</h4><p>'+esc(m.result)+'</p></div>';
+    }else if(m.note){
+      h+='<div class="blk res fut"><h4>いま分かっていること</h4><p>'+esc(m.note)+'</p></div>';
+    }
+    h+=srcLinks(m,(!fu&&!m.of));
+    var yr=m.d?m.d.slice(0,4):((m.ds.match(/20\d\d/)||['2027'])[0]);
+    var kw=[m.n.replace(/\(.*?\)/g,' ').trim(),yr].concat(selT.filter(function(x){return m.tags.indexOf(x)>=0}).map(function(x){return T[x].n})).join(' ');
+    h+='<a class="more" href="https://www.google.com/search?q='+encodeURIComponent(kw)+'" target="_blank" rel="noopener">さらに調べる(Google検索) ↗<small>検索語: '+esc(kw)+'</small></a>';
+  }else if(lastT){
+    var t=T[lastT];
+    h+='<h2>テーマの詳細</h2><div class="d-h" style="border-left:4px solid '+t.c+';padding-left:10px">'+esc(t.n)+'</div><div class="d-m">'+(selT.length>1?selT.length+'テーマを選択中(合計の会議を色分け)':'')+'</div>';
+    h+='<div class="blk" style="border-left-color:'+t.c+'"><h4>いま話していること</h4><p>'+esc(t.talk)+'</p></div>';
+    h+='<div class="blk read"><h4>生活への道筋(読み)</h4><p>'+esc(t.life)+'</p></div>';
+    h+='<div class="blk"><h4>次の節目</h4><p>'+esc(t.next)+'</p></div>';
+    var rel=M.filter(function(m){return m.tags.indexOf(t.id)>=0});
+    h+='<h2 style="margin-top:14px">つながる会議 '+rel.length+'件(公式文書の根拠あり '+rel.filter(function(m){return hasEv(m,t.id)}).length+'件、残りは読み)</h2><ul class="rl">'+rel.map(function(m){
+      return '<li><button type="button" class="rb" data-m="'+m.id+'" style="--c:'+t.c+';--cb:'+t.cb+'"><span>'+esc(m.n)+'</span><em>'+(hasEv(m,t.id)?'根拠あり · ':'読み · ')+esc(m.st==='fut'?'予定':m.stl)+'</em></button></li>';
+    }).join('')+'</ul>';
+  }else{
+    var nd=done.length, nf=fut.length, nok=done.filter(function(m){return m.st==='ok'}).length, nng=done.filter(function(m){return m.st==='ng'||m.st==='mix'}).length;
+    h+='<div class="intro"><h2>使い方</h2><p>左のテーマを押すと、そのテーマで話した会議が色づきます。複数のテーマも重ねられます。</p><p>会議(カード・上の時間軸)を押すと、目的・内容・結果がここに出て、関係するテーマも光ります。</p>';
+    h+='<div class="cnt"><div><b>'+nd+'</b><span>終了した会議</span></div><div><b>'+nf+'</b><span>これからの会議</span></div><div><b>'+nok+'</b><span>成果文書や声明を採択</span></div><div><b>'+nng+'</b><span>合意に至らず・一部のみ</span></div></div>';
+    h+='<p>テーマと会議の結びつけは、公式文書に根拠があるものを実線(「根拠」リンク付き)、私の読みを点線で区別しています。公式確認が進むと、点線が実線に変わります。</p></div>';
+  }
+  el.innerHTML=h;
+  Array.prototype.forEach.call(el.querySelectorAll('.tb'),function(b){b.addEventListener('click',function(){toggleTheme(b.getAttribute('data-t'))})});
+  Array.prototype.forEach.call(el.querySelectorAll('.rb'),function(b){b.addEventListener('click',function(){toggleMeeting(b.getAttribute('data-m'))})});
+}
+/* 国際比較: 比較する国・地域を選ぶ */
+var ENT=[['WLD','世界'],['JPN','日本'],['USA','米国'],['CHN','中国'],['IND','インド'],['DEU','ドイツ'],['GBR','英国']];
+var ENM={};ENT.forEach(function(e){ENM[e[0]]=e[1]});
+var WBS='世界銀行 WDI(2024年)';
+var WBS5='世界銀行 WDI(2025年)';
+var DATA=[
+{id:'pop',t:'人口',th:[],ratio:1,v:{WLD:8215424893,JPN:123366734,USA:341784857,CHN:1406585000,IND:1463865525,DEU:83491249,GBR:69487000},
+ fmt:function(x){return x>=1e8?String(Math.round(x/1e6)/100)+'億人':Math.round(x/1e4).toLocaleString('ja-JP')+'万人'},
+ src:[[WBS5,'https://data.worldbank.org/indicator/SP.POP.TOTL']],
+ note:'日本の国内統計では約1億2,265万人(総務省、2026年9月1日)'},
+{id:'age',t:'65歳以上の人口の割合',th:[],v:{WLD:10.40,JPN:29.99,USA:18.39,CHN:14.91,IND:7.38,DEU:23.70,GBR:19.70},
+ fmt:function(x){return x.toFixed(1)+'%'},
+ src:[[WBS5,'https://data.worldbank.org/indicator/SP.POP.65UP.TO.ZS']],
+ note:'日本の国内統計では29.6%(総務省、2026年9月15日)'},
+{id:'co2',t:'CO2排出',th:['energy'],ratio:1,v:{WLD:39632.7,JPN:972.3,USA:4632.2,CHN:13124.7,IND:3153.8,DEU:579.9,GBR:292.4},
+ fmt:function(x){return (x/100).toFixed(1)+'億t'},
+ src:[[WBS+'(EN.GHG.CO2.MT.CE.AR5)','https://data.worldbank.org/indicator/EN.GHG.CO2.MT.CE.AR5']],
+ note:'土地利用を除くCO2。Global Carbon Budget 2025の「化石燃料由来 世界約381億t(2025年見込み)」とは定義と年が異なる'},
+{id:'gdp',t:'名目GDP(2026年見通し)',th:['debt'],ratio:1,v:{WLD:128003.776,JPN:4341.986,USA:32642.373,CHN:21546.403,IND:4060.207,DEU:5471.299,GBR:4268.446},
+ fmt:function(x){return (x/1000).toFixed(x>=100000?1:2)+'兆ドル'},
+ src:[['IMF DataMapper(世界経済見通し2026年10月版)','https://www.imf.org/external/datamapper/NGDPD@WEO/WEOWORLD']],
+ note:'日本は2027年にインドと英国に抜かれ6位へという順位の見通しは時事通信の報道'},
+{id:'food',t:'食料自給率(カロリーベース)',th:['food'],v:{JPN:37,USA:101,DEU:79,GBR:59},
+ fmt:function(x){return x+'%'},
+ src:[['農水省(日本は令和7年度)','https://www.maff.go.jp/j/zyukyu/zikyu_ritu/012.html'],['農水省 諸外国比較(2022年試算)','https://www.maff.go.jp/tokai/tokei/hon/attach/pdf/index-107.pdf']],
+ note:'世界・中国・インドは農水省の比較表にないため「データなし」'}
+];
+function rt(a,b){var r=a/b;return r>=1.5?r.toFixed(1)+'倍':'約'+(r*100).toFixed(1)+'%'}
+var selC=['JPN','WLD'];
+function buildCmp(){
+  var cb=$('cmpbtns');cb.innerHTML='';
+  ENT.forEach(function(e){
+    var b=document.createElement('button');b.type='button';b.className='cb'+(selC.indexOf(e[0])>=0?' on':'');b.textContent=e[1];
+    b.addEventListener('click',function(){var i=selC.indexOf(e[0]);if(i>=0){if(selC.length>1)selC.splice(i,1)}else{selC.push(e[0])}buildCmp();render()});
+    cb.appendChild(b);
+  });
+  $('cmpnote').textContent=selC.length===2?'「'+ENM[selC[0]]+'は'+ENM[selC[1]]+'の○%(倍)」で比べます(先に押した方が分子)':'2つ選ぶと割合や倍率で比べられます。3つ以上は値を並べます';
+  $('tiles').innerHTML='';$('sum').innerHTML='';
+  TILES=DATA.map(function(d){return {id:d.id,th:d.th||[]}});
+  tileEl={};
+  DATA.forEach(function(d){
+    var vals=selC.map(function(k){return {k:k,n:ENM[k],v:d.v[k]}});
+    var ok=vals.filter(function(x){return x.v!=null});
+    var two=selC.length===2&&d.ratio&&ok.length===2;
+    var rtxt=two?rt(vals[0].v,vals[1].v):'';
+    var el=document.createElement('div');el.className='tile';
+    if(d.th&&d.th[0]){el.style.setProperty('--c',T[d.th[0]].c);el.style.setProperty('--cb',T[d.th[0]].cb)}
+    var mx=Math.max.apply(null,ok.map(function(x){return x.v}).concat([0.0001]));
+    var h='<h4>'+esc(d.t)+(d.th&&d.th.length?' <span class="src">→ '+d.th.map(function(i){return esc(T[i].n)}).join('、')+'</span>':'')+'</h4>';
+    if(two)h+='<div class="pct">'+esc(vals[0].n+'は'+vals[1].n+'の'+rtxt)+'</div>';
+    vals.forEach(function(x){
+      h+='<div class="mr'+(x.k==='JPN'?' hl':'')+'"><span>'+esc(x.n)+'</span><div class="tr2">'+(x.v!=null?'<div class="f2" style="width:'+(x.v/mx*100)+'%"></div>':'')+'</div><span class="vv">'+(x.v!=null?esc(d.fmt(x.v)):'<span class="na">データなし</span>')+'</span></div>';
+    });
+    h+='<div class="note">出典: '+d.src.map(function(s){return '<a href="'+esc(s[1])+'">'+esc(s[0])+'</a>'}).join('、')+(two?'。割合は上の値から私が計算':'')+'。'+esc(d.note||'')+'</div>';
+    el.innerHTML=h;$('tiles').appendChild(el);tileEl[d.id]=el;
+    var big=two?rtxt:(vals[0].v!=null?d.fmt(vals[0].v):'データなし');
+    var lab=d.t.replace(/\(.*$/,'')+(two?'('+vals[0].n+'÷'+vals[1].n+')':(selC.length>1?'('+vals[0].n+')':''));
+    var sub=vals.map(function(x){return x.n+' '+(x.v!=null?d.fmt(x.v):'データなし')}).join(' / ');
+    var c=document.createElement('div');c.className='sc';
+    c.innerHTML='<div class="l">'+esc(lab)+'</div><div class="v">'+esc(big)+'</div><div class="s">'+esc(sub)+'</div>';
+    if(d.th&&d.th[0])c.style.borderLeftColor=T[d.th[0]].c;
+    $('sum').appendChild(c);
+  });
+}
+buildCmp();
+render();
+})();
+</script>
+</body>
+</html>
