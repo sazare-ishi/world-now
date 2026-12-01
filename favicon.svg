@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <rect width="512" height="512" rx="96" fill="#ffffff"/>
 <rect x="0" y="0" width="512" height="14" fill="#1f2933"/>
-<rect x="64" y="132" width="8" height="248" fill="#4a7bd6"/>
-<text x="104" y="268" font-family="Helvetica, Arial, sans-serif" font-size="128" font-weight="700" letter-spacing="6" fill="#1f2933" textLength="340" lengthAdjust="spacingAndGlyphs">WORLD</text>
-<text x="104" y="388" font-family="Helvetica, Arial, sans-serif" font-size="128" font-weight="700" letter-spacing="6" fill="#4a7bd6" textLength="340" lengthAdjust="spacingAndGlyphs">NOW</text>
-<line x1="104" y1="296" x2="444" y2="296" stroke="#dfe4e8" stroke-width="6"/>
+<rect x="68" y="176" width="8" height="188" fill="#4a7bd6"/>
+<text x="108" y="258" font-family="Helvetica, Arial, sans-serif" font-size="88" font-weight="700" fill="#1f2933">WORLD</text>
+<line x1="108" y1="282" x2="420" y2="282" stroke="#dfe4e8" stroke-width="5"/>
+<text x="108" y="356" font-family="Helvetica, Arial, sans-serif" font-size="88" font-weight="700" fill="#4a7bd6">NOW</text>
 </svg>
