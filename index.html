@@ -46,8 +46,8 @@ h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.02em}
 .tl{position:relative;height:178px;margin:0 6px}
 .tl-axis{position:absolute;left:0;right:0;top:140px;height:1px;background:#aab4bd}
 .tl-tick{position:absolute;top:140px;width:1px;height:5px;background:#aab4bd}
-.tl-mon{position:absolute;top:148px;transform:translateX(-50%);font-size:10px;color:var(--sub)}
-.tl-yr{position:absolute;top:162px;transform:translateX(-50%);font-size:11px;color:var(--ink);font-weight:500}
+.tl-mon{position:absolute;top:148px;transform:translateX(-50%);font-size:10px;color:var(--sub);white-space:nowrap}
+.tl-yr{position:absolute;top:162px;transform:translateX(-50%);font-size:11px;color:var(--ink);font-weight:500;white-space:nowrap}
 .tl-today{position:absolute;top:2px;bottom:36px;width:0;border-left:1px dashed #4a7bd6}
 .tl-today span{position:absolute;top:-2px;left:4px;font-size:10px;color:#4a7bd6;white-space:nowrap;background:#fff}
 .tli{position:absolute;width:0;padding:0}
@@ -465,17 +465,30 @@ for(var y=2026,mo=2;;){
 var ax=document.createElement('div');ax.className='tl-axis';tl.appendChild(ax);
 var td=document.createElement('div');td.className='tl-today';td.style.left=pos('2026-12-01')+'%';td.innerHTML='<span>今日 12/1</span>';tl.appendChild(td);
 var dated=M.filter(function(m){return m.d}).sort(function(a,b){return a.d<b.d?-1:1});
-dated.forEach(function(m,i){
-  var mid=m.e?pos(m.d)/2+pos(m.e)/2:pos(m.d);
-  var lane=i%4, top=lane*28+4;
+dated.forEach(function(m){
   var b=document.createElement('button');b.type='button';
   b.className='tli '+(m.st==='fut'?'fut ':'')+(m.apx?'apx':'');
-  b.style.left=mid+'%';b.style.top=top+'px';b.style.height=(140-top)+'px';
   b.innerHTML='<span class="lab">'+esc(m.s)+'</span><span class="stem"></span><span class="dot"></span>';
   b.title=m.n+'('+m.ds+')';
   b.addEventListener('click',function(){toggleMeeting(m.id)});
   tl.appendChild(b);tlEl[m.id]=b;
+  m._mid=m.e?pos(m.d)/2+pos(m.e)/2:pos(m.d);
 });
+/* ラベルが重ならない段(レーン)を、幅を測って割り当てる */
+function layoutTL(){
+  var W=tl.clientWidth||1000, ends=[], GAP=8, MAXL=5;
+  dated.forEach(function(m){
+    var el=tlEl[m.id], lab=el.querySelector('.lab');
+    var w=lab.offsetWidth||60, cx=m._mid/100*W, l=cx-w/2, r=cx+w/2, lane=0;
+    while(lane<MAXL-1&&ends[lane]!==undefined&&ends[lane]+GAP>l)lane++;
+    ends[lane]=r;
+    var top=lane*28+4;
+    el.style.left=m._mid+'%';el.style.top=top+'px';el.style.height=(140-top)+'px';
+  });
+}
+layoutTL();
+window.addEventListener('resize',layoutTL);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layoutTL);
 var tray=$('tray');
 var und=M.filter(function(m){return !m.d});
 tray.appendChild(document.createTextNode('日程が決まっていない会議:'));
