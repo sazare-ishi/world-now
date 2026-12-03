@@ -260,6 +260,17 @@ var THEMES=[
 {id:'food',n:'食料',c:'#9a9420',cb:'#f6f4d9',talk:'WTOでは漁業補助金の交渉を継続し、第15回閣僚会議への勧告を目指す',life:'食料価格と輸入',next:'ASEAN議長はシンガポール(2027年)'},
 {id:'debt',n:'債務と金融の安定',c:'#2f9aa8',cb:'#e1f3f5',talk:'IMF・世銀が低所得国の債務持続可能性の評価を大きく見直し。IMFCは世界経済の余力が減っていると指摘',life:'新興国の経済と為替、物価への間接影響',next:'IMF・世銀春季会合(2027-04-12〜18)'}
 ];
+/* テーマごとの「目的」: 各会議の公式文書に書かれた目的・内容の範囲を、私の言葉で要約 */
+var WHY={
+ digital:'デジタル取引に関税をかけるかどうかなどのルールを各国で決めるため(WTO)。AIの扱いも、国連総会などで各国が取り上げています',
+ trade:'貿易ルールそのものを見直し、改革の道筋を決めるため(WTO)。BRICSやG20でも、関税や輸出制限の扱いが議題です',
+ energy:'気候の年次交渉で資金や公正な移行を決めるため(UNFCCC)。G20外相会合では、各国が自国のエネルギーの組み合わせを選ぶ権利を確認しています',
+ security:'集団防衛の再確認、防衛産業の強化、ウクライナ支援の継続を確かめるため(NATO)',
+ minerals:'重要鉱物の供給網を強くするため。G7は宣言と連合を発表し、G20外相会合は情報共有や許認可の見直し、官民連携を挙げました',
+ food:'漁業補助金などの貿易ルールを詰めるため(WTO)。G20外相会合では、食料貿易を圧力の道具にしないことを確認しています',
+ debt:'世界経済の見通しを共有し、低所得国の債務の持続可能性を評価し直すため(IMF・世銀)。BRICSも債務の持続可能性の向上を呼びかけています'
+};
+THEMES.forEach(function(t){t.why=WHY[t.id]||''});
 var M=[
 {id:'wto',s:'WTO MC14',n:'WTO 第14回閣僚会議(MC14)',d:'2026-03-26',e:'2026-03-29',ds:'3/26〜29(閉幕は3/30未明)',v:'ヤウンデ(カメルーン)',st:'ng',stl:'合意に至らず',tags:['digital','trade','food'],
  one:'閣僚宣言は採択されず。電子送信の関税不課税は更新されず、改革宣言案はジュネーブへ',
@@ -607,6 +618,7 @@ function renderDetail(){
   }else if(lastT){
     var t=T[lastT];
     h+='<h2>テーマの詳細</h2><div class="d-h" style="border-left:4px solid '+t.c+';padding-left:10px">'+esc(t.n)+'</div><div class="d-m">'+(selT.length>1?selT.length+'テーマを選択中(合計の会議を色分け)':'')+'</div>';
+    if(t.why)h+='<div class="blk" style="border-left-color:'+t.c+';background:'+t.cb+'"><h4>なぜ話しているか(目的)</h4><p>'+esc(t.why)+'</p></div>';
     h+='<div class="blk" style="border-left-color:'+t.c+'"><h4>いま話していること</h4><p>'+esc(t.talk)+'</p></div>';
     h+='<div class="blk read"><h4>生活への道筋(読み)</h4><p>'+esc(t.life)+'</p></div>';
     h+='<div class="blk"><h4>次の節目</h4><p>'+esc(t.next)+'</p></div>';
