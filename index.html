@@ -130,6 +130,17 @@ h2{margin:0 0 10px;font-size:13px;font-weight:700;color:var(--sub);letter-spacin
 .more{display:block;margin-top:14px;border:1px solid #c9d8f3;border-left:4px solid #4a7bd6;border-radius:4px;padding:7px 12px;background:#f3f7fe;color:#2f5bb0;font-size:13px;font-weight:700;text-decoration:none}
 .more:hover{background:#e6eefc}
 .more small{display:block;font-weight:400;color:var(--sub);font-size:11.5px;margin-top:1px}
+.fl{list-style:none;margin:0 0 12px;padding:0 0 0 12px;border-left:2px solid var(--rule)}
+.fl li{position:relative;margin:0 0 8px;padding-left:10px}
+.fl li:before{content:"";position:absolute;left:-18px;top:9px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--c)}
+.fl li.rd:before{border-style:dotted}
+.fl .fb{display:block;width:100%;text-align:left;border:1px solid var(--rule);border-left:4px solid var(--c);border-radius:4px;padding:5px 10px;background:#fff;font-size:12.5px}
+.fl .fb:hover{background:var(--cb)}
+.fl .fb small{display:block;color:var(--sub);font-size:11.5px;margin-top:1px}
+.fl li.rd .fb{border-style:dashed;border-left-style:solid}
+.fl .tx{font-size:12.5px;line-height:1.6;margin:3px 0 0}
+.fl .tx a{font-size:11.5px;margin-left:4px}
+.fl-n{font-size:11.5px;color:var(--sub);line-height:1.6;margin:0 0 12px}
 .rl{list-style:none;margin:0;padding:0}
 .rl li{margin-bottom:6px}
 .rl button{width:100%;border:1px solid var(--rule);border-left:4px solid var(--c);border-radius:4px;padding:5px 10px;background:#fff;font-size:12.5px;display:flex;justify-content:space-between;gap:8px}
@@ -397,6 +408,17 @@ var EV={
  g20:{energy:G2T,debt:G2T,trade:G2T,minerals:G2T},
  apec:{trade:['APEC事務局','https://www.apec.org/press/news-releases/2026/1121_AELM'],digital:['APEC事務局','https://www.apec.org/press/news-releases/2026/1121_AELM']}
 };
+/* テーマごとの「流れ」: 同じテーマが会議をまたいで続いた順。文は各会議の公式文書(EV)の記載の範囲だけ */
+var CHAIN={
+ minerals:[
+  {m:'g7',t:'重要鉱物の供給網宣言を採択し、非拘束のG7重要鉱物レジリエンス・生産連合を発表'},
+  {m:'brics',t:'ニューデリー宣言で、重要鉱物の供給網を記載'},
+  {m:'g20fm',t:'議長声明で、供給網の情報共有と許認可の見直し、官民連携を記載'},
+  {m:'apec',t:'重要鉱物の扱いは公式文書で未確認(読み)',rd:1},
+  {m:'g20',t:'米国議長年の財務相・中央銀行総裁会議の議長声明(9/1)が、重要鉱物の供給網と輸出制限の回避を記載。首脳会合の議題は未発表'},
+  {m:'g7us',t:'重要鉱物が続く見込み(エヴィアンの議題からの読み)。日程は未発表',rd:1}
+ ]
+};
 function hasEv(m,id){return !!(EV[m.id]&&EV[m.id][id])}
 var T={},MM={};
 THEMES.forEach(function(t){T[t.id]=t});
@@ -588,6 +610,12 @@ function renderDetail(){
     h+='<div class="blk" style="border-left-color:'+t.c+'"><h4>いま話していること</h4><p>'+esc(t.talk)+'</p></div>';
     h+='<div class="blk read"><h4>生活への道筋(読み)</h4><p>'+esc(t.life)+'</p></div>';
     h+='<div class="blk"><h4>次の節目</h4><p>'+esc(t.next)+'</p></div>';
+    if(CHAIN[t.id]){
+      h+='<h2 style="margin-top:14px">会議をまたぐ流れ</h2><ul class="fl" style="--c:'+t.c+';--cb:'+t.cb+'">'+CHAIN[t.id].map(function(c){
+        var m=MM[c.m], ev=EV[c.m]&&EV[c.m][t.id];
+        return '<li'+(c.rd?' class="rd"':'')+'><button type="button" class="fb rb" data-m="'+m.id+'">'+esc(m.n)+'<small>'+esc(dtxt(m))+'</small></button><p class="tx">'+esc(c.t)+(ev?'<a href="'+esc(ev[1])+'" target="_blank" rel="noopener">根拠 ↗</a>':'')+'</p></li>';
+      }).join('')+'</ul><p class="fl-n">同じテーマが続いた順に並べています。「前の会議を受けて」と文書が明記しているかは確認中で、確認できたものから線でつなぎます。点線は公式文書で未確認の項目です。</p>';
+    }
     var rel=M.filter(function(m){return m.tags.indexOf(t.id)>=0});
     h+='<h2 style="margin-top:14px">つながる会議 '+rel.length+'件(公式文書の根拠あり '+rel.filter(function(m){return hasEv(m,t.id)}).length+'件、残りは読み)</h2><ul class="rl">'+rel.map(function(m){
       return '<li><button type="button" class="rb" data-m="'+m.id+'" style="--c:'+t.c+';--cb:'+t.cb+'"><span>'+esc(m.n)+'<small class="dt">'+esc(dtxt(m))+'</small></span><em>'+(hasEv(m,t.id)?'根拠あり · ':'読み · ')+esc(m.st==='fut'?'予定':m.stl)+'</em></button></li>';
