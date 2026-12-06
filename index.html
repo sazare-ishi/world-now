@@ -206,7 +206,7 @@ footer a{color:#2f5bb0}
   <div>
     <div class="kicker">一次資料から考える</div>
     <h1>世界はいま未来に向けて何してる？</h1>
-    <div class="asof">2026-12-04 時点 · テーマか会議を押すと、つながりが色で見えます</div>
+    <div class="asof">2026-12-06 時点 · テーマか会議を押すと、つながりが色で見えます</div>
   </div>
   <div class="legend">
     <span><i class="lg-done"></i>終了</span><span><i class="lg-fut"></i>予定(日程判明)</span><span><i class="lg-apx"></i>月のみ判明</span><span>テーマの結びつけ: 実線=公式文書に根拠 / 点線=読み</span>
@@ -249,7 +249,7 @@ footer a{color:#2f5bb0}
 <footer>
   内容は資料「<a href="https://claude.ai/artifact/7qtgyKfjaeLeC7piVEXxHH">国際機関と関係会議の整理</a>」と同じです。「読み」と書いた部分、テーマと会議の対応づけは事実ではなく、調べた議題からの整理です。
   <br>【載せる会議の基準】国際機関が開く公式の会議と、主要国・地域が毎年定期的に開く首脳級・閣僚級の会合を載せます(民間主催のダボスは例外で、その旨を明記)。内容と結果は、主催者・政府・国際機関の一次資料で確認できたものだけを詳しく載せます。テーマとの結びつけは、公式文書に根拠があるものを実線、私の読みを点線で区別します。
-  <br>【出典と免責】このページは公開されている報道・公式資料から事実を要約したもので、原文の転載ではありません。各会議の詳細は、カード内の出典リンク先でご確認ください。数字の割合は出典の値から算出した概算です。内容は2026年12月4日時点で、会議の日程や結果は変わることがあります。誤りや削除のご希望は、公開者へお知らせください。
+  <br>【出典と免責】このページは公開されている報道・公式資料から事実を要約したもので、原文の転載ではありません。各会議の詳細は、カード内の出典リンク先でご確認ください。数字の割合は出典の値から算出した概算です。内容は2026年12月6日時点で、会議の日程や結果は変わることがあります。誤りや削除のご希望は、公開者へお知らせください。
 </footer>
 
 <script>
@@ -370,8 +370,8 @@ var M=[
 {id:'brics27',s:'BRICS 2027',n:'BRICS第19回(中国議長)',d:null,ds:'2027年(日程・開催地未確認)',v:'中国(開催地未確認)',st:'fut',stl:'予定',tags:['trade','debt','security'],
  one:'中国が2027年議長国、第19回サミットは中国で開催(ニューデリー宣言)',
  purpose:'中国が2027年のBRICS議長国を務め、第19回サミットを中国で開催(ニューデリー宣言第140段落)',
- note:'中国での開催は宣言に記載。都市と日程は公式には未確認',
- links:[['インド首相府 ニューデリー宣言(本文)','https://www.pmindia.gov.in/en/news_updates/brics-new-delhi-declaration-building-for-resilience-innovation-cooperation-and-sustainability/']]},
+ note:'中国での開催は宣言に記載。中国外交部も2026年9月14日の会見で、2027年に議長国を引き継ぎ第19回サミットを開くと述べた。都市と日程は公式には未確認',
+ links:[['中国外交部 定例会見(9/14)','https://www.mfa.gov.cn/eng/xw/fyrbt/lxjzh/202609/t20260914_12021997.html'],['インド首相府 ニューデリー宣言(本文)','https://www.pmindia.gov.in/en/news_updates/brics-new-delhi-declaration-building-for-resilience-innovation-cooperation-and-sustainability/']]},
 {id:'imfa',s:'IMF年次27',n:'IMF・世銀 年次総会',d:'2027-10-04',e:'2027-10-09',ds:'2027/10/4〜9',v:'ワシントン',st:'fut',stl:'予定',tags:['debt','trade'],
  one:'経済見通しと各国の政策協調',
  purpose:'経済見通しと各国の政策協調(従来の流れからの私の読み)',
@@ -506,7 +506,7 @@ for(var y=2026,mo=2;;){
   mo++;if(mo>11){mo=0;y++}
 }
 var ax=document.createElement('div');ax.className='tl-axis';tl.appendChild(ax);
-var td=document.createElement('div');td.className='tl-today';td.style.left=pos('2026-12-04')+'%';td.innerHTML='<span>今日 12/4</span>';tl.appendChild(td);
+var td=document.createElement('div');td.className='tl-today';td.style.left=pos('2026-12-06')+'%';td.innerHTML='<span>今日 12/6</span>';tl.appendChild(td);
 var dated=M.filter(function(m){return m.d}).sort(function(a,b){return a.d<b.d?-1:1});
 dated.forEach(function(m){
   var b=document.createElement('button');b.type='button';
