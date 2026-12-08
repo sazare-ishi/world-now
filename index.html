@@ -206,7 +206,7 @@ footer a{color:#2f5bb0}
   <div>
     <div class="kicker">一次資料から考える</div>
     <h1>世界はいま未来に向けて何してる？</h1>
-    <div class="asof">2026-12-06 時点 · テーマか会議を押すと、つながりが色で見えます</div>
+    <div class="asof">2026-12-08 時点 · テーマか会議を押すと、つながりが色で見えます</div>
   </div>
   <div class="legend">
     <span><i class="lg-done"></i>終了</span><span><i class="lg-fut"></i>予定(日程判明)</span><span><i class="lg-apx"></i>月のみ判明</span><span>テーマの結びつけ: 実線=公式文書に根拠 / 点線=読み</span>
@@ -249,7 +249,7 @@ footer a{color:#2f5bb0}
 <footer>
   内容は資料「<a href="https://claude.ai/artifact/7qtgyKfjaeLeC7piVEXxHH">国際機関と関係会議の整理</a>」と同じです。「読み」と書いた部分、テーマと会議の対応づけは事実ではなく、調べた議題からの整理です。
   <br>【載せる会議の基準】国際機関が開く公式の会議と、主要国・地域が毎年定期的に開く首脳級・閣僚級の会合を載せます(民間主催のダボスは例外で、その旨を明記)。内容と結果は、主催者・政府・国際機関の一次資料で確認できたものだけを詳しく載せます。テーマとの結びつけは、公式文書に根拠があるものを実線、私の読みを点線で区別します。
-  <br>【出典と免責】このページは公開されている報道・公式資料から事実を要約したもので、原文の転載ではありません。各会議の詳細は、カード内の出典リンク先でご確認ください。数字の割合は出典の値から算出した概算です。内容は2026年12月6日時点で、会議の日程や結果は変わることがあります。誤りや削除のご希望は、公開者へお知らせください。
+  <br>【出典と免責】このページは公開されている報道・公式資料から事実を要約したもので、原文の転載ではありません。各会議の詳細は、カード内の出典リンク先でご確認ください。数字の割合は出典の値から算出した概算です。内容は2026年12月8日時点で、会議の日程や結果は変わることがあります。誤りや削除のご希望は、公開者へお知らせください。
 </footer>
 
 <script>
@@ -506,7 +506,7 @@ for(var y=2026,mo=2;;){
   mo++;if(mo>11){mo=0;y++}
 }
 var ax=document.createElement('div');ax.className='tl-axis';tl.appendChild(ax);
-var td=document.createElement('div');td.className='tl-today';td.style.left=pos('2026-12-06')+'%';td.innerHTML='<span>今日 12/6</span>';tl.appendChild(td);
+var td=document.createElement('div');td.className='tl-today';td.style.left=pos('2026-12-08')+'%';td.innerHTML='<span>今日 12/8</span>';tl.appendChild(td);
 var dated=M.filter(function(m){return m.d}).sort(function(a,b){return a.d<b.d?-1:1});
 dated.forEach(function(m){
   var b=document.createElement('button');b.type='button';
@@ -659,8 +659,8 @@ var WBS5='世界銀行 WDI(2025年)';
 var DATA=[
 {id:'pop',t:'人口',th:[],ratio:1,v:{WLD:8215424893,JPN:123366734,USA:341784857,CHN:1406585000,IND:1463865525,DEU:83491249,GBR:69487000},
  fmt:function(x){return x>=1e8?String(Math.round(x/1e6)/100)+'億人':Math.round(x/1e4).toLocaleString('ja-JP')+'万人'},
- src:[[WBS5,'https://data.worldbank.org/indicator/SP.POP.TOTL']],
- note:'日本の国内統計では約1億2,265万人(総務省、2026年9月1日)'},
+ src:[[WBS5,'https://data.worldbank.org/indicator/SP.POP.TOTL'],['総務省統計局 人口推計','https://www.stat.go.jp/data/jinsui/new.html']],
+ note:'日本の国内統計では約1億2,243万人(総務省、2026年11月1日の概算値)'},
 {id:'age',t:'65歳以上の人口の割合',th:[],v:{WLD:10.40,JPN:29.99,USA:18.39,CHN:14.91,IND:7.38,DEU:23.70,GBR:19.70},
  fmt:function(x){return x.toFixed(1)+'%'},
  src:[[WBS5,'https://data.worldbank.org/indicator/SP.POP.65UP.TO.ZS']],
